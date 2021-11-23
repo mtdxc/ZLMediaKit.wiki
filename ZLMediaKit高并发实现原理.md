@@ -59,19 +59,19 @@ void start(uint16_t port, const std::string& host = "0.0.0.0", uint32_t backlog 
 
 
 void cloneFrom(const TcpServer &that){
-		if(!that._socket){
-			throw std::invalid_argument("TcpServer::cloneFrom other with null socket!");
-		}
-		_sessionMaker = that._sessionMaker;
-		//克隆一个相同fd的Socket对象
-		_socket->cloneFromListenSocket(*(that._socket));
-		_timer = std::make_shared<Timer>(2, [this]()->bool {
-			this->onManagerSession();
-			return true;
-		},_poller);
-		this->mINI::operator=(that);
-        _cloned = true;
+	if(!that._socket){
+		throw std::invalid_argument("TcpServer::cloneFrom other with null socket!");
 	}
+	_sessionMaker = that._sessionMaker;
+	//克隆一个相同fd的Socket对象
+	_socket->cloneFromListenSocket(*(that._socket));
+	_timer = std::make_shared<Timer>(2, [this]()->bool {
+		this->onManagerSession();
+		return true;
+	},_poller);
+	this->mINI::operator=(that);
+    _cloned = true;
+}
 ```
 
 
@@ -81,10 +81,10 @@ void cloneFrom(const TcpServer &that){
 ```c++
  // 接收到客户端连接请求
     virtual void onAcceptConnection(const Socket::Ptr & sock) {
-		weak_ptr<TcpServer> weakSelf = shared_from_this();
+        weak_ptr<TcpServer> weakSelf = shared_from_this();
         //创建一个TcpSession;这里实现创建不同的服务会话实例
-		auto sessionHelper = _sessionMaker(weakSelf,sock);
-		auto &session = sessionHelper->session();
+        auto sessionHelper = _sessionMaker(weakSelf,sock);
+        auto &session = sessionHelper->session();
         //把本服务器的配置传递给TcpSession
         session->attachServer(*this);
 
@@ -110,7 +110,7 @@ void cloneFrom(const TcpServer &that){
 				//会话对象已释放
 				return;
 			}
-            //TcpSession处理业务数据
+			//TcpSession处理业务数据
 			strongSession->onRecv(buf);
 		});
 
@@ -156,12 +156,12 @@ void cloneFrom(const TcpServer &that){
 
 ```c++
 virtual Socket::Ptr onBeforeAcceptConnection(const EventPoller::Ptr &poller){
-    	/**
-    	 * 服务器模型socket是线程安全的，所以为了提高性能，关闭互斥锁
-    	 * Socket构造函数第二个参数即为是否关闭互斥锁
-    	 */
-		return std::make_shared<Socket>(poller,false);
-	}
+    /**
+    * 服务器模型socket是线程安全的，所以为了提高性能，关闭互斥锁
+    * Socket构造函数第二个参数即为是否关闭互斥锁
+    */
+    return std::make_shared<Socket>(poller,false);
+}
 
 //Socket对象的构造函数，第二个参数即为是否关闭互斥锁
 Socket::Socket(const EventPoller::Ptr &poller,bool enableMutex) :
@@ -173,7 +173,7 @@ Socket::Socket(const EventPoller::Ptr &poller,bool enableMutex) :
 		_poller = EventPollerPool::Instance().getPoller();
 	}
 
-    _canSendSock = true;
+	_canSendSock = true;
 	_readCB = [](const Buffer::Ptr &buf,struct sockaddr *) {
 		WarnL << "Socket not set readCB";
 	};

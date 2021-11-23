@@ -36,5 +36,5 @@ ffmpeg -re -i "/path/to/test.mp4" -vcodec h265 -acodec aac -f rtp_mpegts rtp://1
 ```
 
 ## 播放地址
-请按照[播放url规则](https://github.com/xiongziliang/ZLMediaKit/wiki/%E6%92%AD%E6%94%BEurl%E8%A7%84%E5%88%99)来播放上述的推流。
+请按照[播放url规则](播放url规则.md)来播放上述的推流。
 
